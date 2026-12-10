@@ -3,7 +3,7 @@
 // kept as a plain in-code list rather than a database table. To add or
 // remove someone, edit this array and redeploy.
 export const ADMIN_EMAILS = [
-  'REPLACE_WITH_YOUR_ADMIN_EMAIL@example.com',
+  'aarav.chhoja@gmail.com',
 ]
 
 export function isAdminEmail(email) {
