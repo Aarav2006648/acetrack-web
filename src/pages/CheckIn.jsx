@@ -164,10 +164,24 @@ export default function CheckIn() {
     }
 
     if (member.packages && !member.packages.is_unlimited) {
-      await supabase.from('students').update({
-        remaining_classes: Math.max(0, member.remaining_classes - 1),
-        classes_used: member.classes_used + 1,
-      }).eq('id', member.id)
+      // Done as a single atomic update in the database (see migration 9)
+      // rather than computing "remaining - 1" here in JS from a value we
+      // fetched a moment ago — that way a renewal or another check-in
+      // landing on this exact member right now can't get silently
+      // overwritten by this deduction, or vice versa.
+      const { error: deductError } = await supabase.rpc('apply_checkin_deduction', {
+        p_student_id: member.id,
+      })
+
+      if (deductError) {
+        showScanStatus({
+          type: 'error',
+          message: `${member.full_name} was checked in, but their class count could not be updated (${deductError.message}) — fix this on their profile.`,
+          member,
+        })
+        setTimeout(() => (busyRef.current = false), 2500)
+        return
+      }
     }
 
     showScanStatus({ type: 'success', message: `Checked in for ${ACTIVITY}`, member })
@@ -323,10 +337,23 @@ export default function CheckIn() {
     }
 
     if (member.packages && !member.packages.is_unlimited) {
-      await supabase.from('students').update({
-        remaining_classes: Math.max(0, member.remaining_classes - 1),
-        classes_used: member.classes_used + 1,
-      }).eq('id', member.id)
+      // Same atomic database-side deduction as the QR-scan path (see
+      // migration 9) — not computed from the member snapshot above, so
+      // it can't silently lose a renewal or another check-in that lands
+      // on this same member in between.
+      const { error: deductError } = await supabase.rpc('apply_checkin_deduction', {
+        p_student_id: member.id,
+      })
+
+      if (deductError) {
+        setManualSaving(false)
+        setStatus({
+          type: 'error',
+          message: `${member.full_name} was added to attendance, but their class count could not be updated (${deductError.message}) — fix this on their profile.`,
+          member,
+        })
+        return
+      }
     }
 
     setManualSaving(false)
