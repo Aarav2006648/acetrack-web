@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 export default function Login() {
   const { signIn } = useAuth()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -20,7 +21,11 @@ export default function Login() {
       setError(error.message)
       return
     }
-    navigate('/')
+
+    // Only ever honors an internal path (starts with "/"), never a full
+    // URL, so this can't be turned into a redirect to some other site.
+    const redirectTo = searchParams.get('redirect')
+    navigate(redirectTo && redirectTo.startsWith('/') ? redirectTo : '/')
   }
 
   return (
