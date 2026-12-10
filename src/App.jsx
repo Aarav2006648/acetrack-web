@@ -9,7 +9,9 @@ import Rentals from './pages/Rentals'
 import Announcements from './pages/Announcements'
 import HistoryPage from './pages/HistoryPage'
 import ParentPortal from './pages/ParentPortal'
+import AdminHealthCheck from './pages/AdminHealthCheck'
 import ProtectedRoute from './components/ProtectedRoute'
+import AdminProtectedRoute from './components/AdminProtectedRoute'
 
 export default function App() {
   return (
@@ -24,7 +26,7 @@ export default function App() {
       <Route path="/announcements" element={<ProtectedRoute><Announcements /></ProtectedRoute>} />
       <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
       <Route path="/history" element={<ProtectedRoute><HistoryPage /></ProtectedRoute>} />
+      <Route path="/admin-health" element={<AdminProtectedRoute><AdminHealthCheck /></AdminProtectedRoute>} />
     </Routes>
   )
 }
-
